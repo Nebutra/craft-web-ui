@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="craft-web-ui — 输入设计规范，交付独角兽级前端工艺" width="100%">
+<img src="docs/assets/hero.png" alt="craft-web-ui — 输入设计规范，交付独角兽级前端工艺" width="100%">
 
 # craft-web-ui
 

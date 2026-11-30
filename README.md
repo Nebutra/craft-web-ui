@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="craft-web-ui — Specs in. Craft out." width="100%">
+<img src="docs/assets/hero.png" alt="craft-web-ui — Specs in. Craft out." width="100%">
 
 # craft-web-ui
 
