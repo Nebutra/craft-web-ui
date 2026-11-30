@@ -10,7 +10,7 @@ const SCAN_SCRIPT = join(SKILL_ROOT, "scripts", "scan_ui_stack.mjs")
 const AUDIT_SCRIPT = join(SKILL_ROOT, "scripts", "audit_ui_hygiene.mjs")
 
 describe("craft-web-ui skill repository integrity & CLI tools", () => {
-  it("contains valid SKILL.md frontmatter, openai.yaml, and resolved reference links", () => {
+  it("contains valid SKILL.md frontmatter, openai.yaml, and all 5 reference manuals", () => {
     const skillMd = readFileSync(join(SKILL_ROOT, "SKILL.md"), "utf8")
     assert.match(skillMd, /^---\nname:\s*craft-web-ui\ndescription:/, "SKILL.md missing valid frontmatter")
 
@@ -18,8 +18,8 @@ describe("craft-web-ui skill repository integrity & CLI tools", () => {
     assert.ok(openaiYaml.includes('display_name: "Craft Web UI"'))
     assert.ok(openaiYaml.includes("$craft-web-ui"))
 
-    const relLinks = [...skillMd.matchAll(/\]\((\.\/references\/[^)]+)\)/g)].map(m => m[1])
-    assert.ok(relLinks.length >= 4, "SKILL.md should link to its reference manuals")
+    const relLinks = [...new Set([...skillMd.matchAll(/\]\((\.\/references\/[^)]+)\)/g)].map(m => m[1]))]
+    assert.equal(relLinks.length, 5, "SKILL.md should link to all 5 reference manuals")
     for (const rel of relLinks) {
       assert.ok(existsSync(join(SKILL_ROOT, rel)), `broken link in SKILL.md: ${rel}`)
     }
@@ -61,20 +61,23 @@ describe("craft-web-ui skill repository integrity & CLI tools", () => {
       mkdirSync(join(fixture, "components/ui"), { recursive: true })
       mkdirSync(join(fixture, "app/views"), { recursive: true })
 
-      // Allowed inside components/ui/ wrapper
+      // Allowed inside components/ui/ wrapper and hidden file input
       writeFileSync(
         join(fixture, "components/ui/NativeCheckboxProxy.tsx"),
         'export const Proxy = () => <input type="checkbox" className="sr-only" />\n',
       )
 
-      // Clean business view
+      // Clean business view + PascalCase Modal title prop (must NOT trigger NATIVE_TITLE_TOOLTIP)
       writeFileSync(
         join(fixture, "app/views/CleanView.vue"),
         `<template>
   <div class="view-enter p-6 gap-4">
-    <UButton icon="i-lucide-plus" class="outline-none focus-visible:ring-2">新建项目</UButton>
+    <UButton icon="i-lucide-plus" class="outline-none focus-visible:ring-2 transition-colors">新建项目</UButton>
     <USelect :items="['A', 'B']" />
     <USwitch label="启用" />
+    <UTextarea autoresize :maxrows="6" />
+    <input type="file" class="sr-only" />
+    <UModal title="新建歌单" />
   </div>
 </template>
 `,
@@ -90,27 +93,36 @@ describe("craft-web-ui skill repository integrity & CLI tools", () => {
     }
   })
 
-  it("catches native form leaks, static side-borders, SSR opacity-0 roots, double-plus labels, and split-brain dark mode", () => {
+  it("catches all systematic anti-patterns across native chrome, focus, motion, Tailwind v4, CJK type, and ergonomics", () => {
     const fixture = mkdtempSync(join(tmpdir(), "craft-ui-dirty-"))
     try {
       mkdirSync(join(fixture, "src/pages"), { recursive: true })
+      writeFileSync(
+        join(fixture, "src/index.html"),
+        '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">\n',
+      )
       writeFileSync(
         join(fixture, "src/theme.css"),
         `:root { --a: 1; }
 html.dark { --a: 2; }
 @media (prefers-color-scheme: dark) { :root { --a: 3; } }
-.nav.active { box-shadow: inset 2px 0 0 #00dc82; }
+.nav.active { box-shadow: inset 2px 0 0 #00dc82; transition: all 0.3s ease; }
 `,
       )
       writeFileSync(
         join(fixture, "src/pages/SlopPage.vue"),
         `<template>
   <Motion :initial="{ opacity: 0, y: 8 }">
-    <div class="p-[17px] rounded-2xl shadow-xl">
+    <div class="p-[17px] rounded-2xl shadow-xl transition-all" :class="\`bg-\${tone}-500\`">
       <select class="my-select"><option>A</option></select>
       <input type="checkbox" />
-      <textarea class="resize-y" />
+      <input type="date" />
+      <progress value="40" max="100" />
+      <textarea class="resize-y" @paste.prevent />
       <UTextarea placeholder="unguarded" />
+      <div @click="openRow">点我打开</div>
+      <button class="outline-none" title="系统黄底提示">按钮</button>
+      <span class="italic">中文斜体伪造切变</span>
       <UButton icon="i-lucide-plus" class="focus:ring-2">+ 添加条目</UButton>
     </div>
   </Motion>
@@ -122,17 +134,31 @@ html.dark { --a: 2; }
       assert.equal(res.status, 1)
       const parsed = JSON.parse(res.stdout)
       const rules = new Set(parsed.findings.map(f => f.rule))
-      assert.ok(rules.has("RAW_NATIVE_SELECT"))
-      assert.ok(rules.has("RAW_NATIVE_CHECKBOX_RADIO"))
-      assert.ok(rules.has("RAW_NATIVE_TEXTAREA"))
-      assert.ok(rules.has("RESIZABLE_TEXTAREA_CHROME"))
-      assert.ok(rules.has("STATIC_SIDE_BORDER_ACTIVE"))
-      assert.ok(rules.has("SSR_OPACITY_ZERO_ROOT"))
-      assert.ok(rules.has("NON_4PX_GRID_SPACING"))
-      assert.ok(rules.has("AI_CARD_SLOP"))
-      assert.ok(rules.has("DOUBLE_PLUS_LABEL"))
-      assert.ok(rules.has("POINTER_FOCUS_RING"))
-      assert.ok(rules.has("SPLIT_BRAIN_DARK_MODE"))
+      for (const expectedRule of [
+        "RAW_NATIVE_SELECT",
+        "RAW_NATIVE_CHECKBOX_RADIO",
+        "RAW_NATIVE_TEXTAREA",
+        "RAW_NATIVE_PICKER_RANGE_FILE",
+        "RAW_NATIVE_PROGRESS_DETAILS",
+        "RESIZABLE_TEXTAREA_CHROME",
+        "NATIVE_TITLE_TOOLTIP",
+        "NON_SEMANTIC_CLICKABLE",
+        "NAKED_OUTLINE_NONE",
+        "POINTER_FOCUS_RING",
+        "STATIC_SIDE_BORDER_ACTIVE",
+        "LAZY_TRANSITION_ALL",
+        "SSR_OPACITY_ZERO_ROOT",
+        "BLOCKED_PASTE_HANDLER",
+        "VIEWPORT_ZOOM_DISABLED",
+        "DYNAMIC_TAILWIND_CLASS",
+        "CJK_SYNTHETIC_ITALIC",
+        "NON_4PX_GRID_SPACING",
+        "AI_CARD_SLOP",
+        "DOUBLE_PLUS_LABEL",
+        "SPLIT_BRAIN_DARK_MODE",
+      ]) {
+        assert.ok(rules.has(expectedRule), `expected rule ${expectedRule} to be triggered`)
+      }
     } finally {
       rmSync(fixture, { recursive: true, force: true })
     }

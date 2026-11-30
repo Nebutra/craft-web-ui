@@ -23,13 +23,12 @@
 
 即便你在提示词中明确给出了 Design Tokens、Component Gallery、Application Shell、无障碍（`WCAG 2.2 AA`）以及 Linear / Vercel / Raycast 等高标准参考，AI 生成的前端代码依然极易掉进**「AI 前端恐怖谷」**：
 
-- ❌ **视觉模仿惰性与内层原生残留**：手写 `.my-select` CSS 去包裹原生 `<select>` 和 `<input type="checkbox">` 导致点开弹出系统白底菜单；或即便换了 `<UTextarea>` / `<Textarea>` 与 `type="number"`，右下角仍残留浏览器原生 `//` 斜向拖拽柄切穿圆角、悬浮仍冒出系统灰色微调箭头。
-- ❌ **生硬侧边框与焦点残留**：鼠标点击按钮留下突兀外框（滥用 `:focus` 而非 `:focus-visible`）；侧栏选中态用 `inset 2px` 左边框硬切，缺乏共享布局弹簧胶囊（`layoutId`）的空间连续性。
-- ❌ **SSR 水合空白陷阱**：在 SSR 页面根节点套 `<Motion :initial="{ opacity: 0 }">`，导致服务端直出 HTML 带上 `style="opacity: 0"`，水合前整屏空白闪烁。
-- ❌ **Tailwind CSS v4 级联层倒挂**：未分层的遗留 CSS 优先级天然压过 `@layer utilities`（导致 `md:hidden` 在桌面端失效），或 `@media (prefers-color-scheme: dark)` 与 `.dark` 类切换器冲突。
-- ❌ **多主题复制模板导致结构漂移**：换风格时把业务页面复制成两套视图树，导致切换风格后页面骨架与控件坐标跳变。
+- ❌ **视觉模仿与 16 类浏览器原生残留**：手写 CSS 包裹 `<select>` / `<input type="checkbox">` 导致点开弹出系统白底菜单；或即便用了 `<UTextarea>` / `<Textarea>` 与 `type="number"`，仍暴露右下角 `//` 斜向拖拽柄切穿圆角、悬浮灰色微调箭头、滚轮误改数值、WebKit 搜索框蓝色 `×`、`title="..."` 90 年代黄底系统提示框及 `autofill` 浅蓝底闪烁。
+- ❌ **焦点缺失、伪按钮与静态侧边框**：鼠标点击残留 `:focus` 方框、裸写 `outline-none` 抹掉键盘焦点环、`<div onClick>` 破坏键盘 `Tab` 可达性、Tailwind v4 `<button>` 丢失 `cursor: pointer`，或用生硬 `inset 2px` 左边框替代 `layoutId` 弹簧胶囊。
+- ❌ **动效抖动与 SSR 水合空白陷阱**：滥用 `transition-all` 引发宽高/内边距布局抖动、下拉浮层从中心缩放而非锚定触发器 `transform-origin`，或在 SSR 页面根节点套 `:initial="{ opacity: 0 }"` 导致首屏水合前整页空白。
+- ❌ **光学几何、中文排版与级联层崩坏**：内外等圆角（`rounded-xl` 套 `rounded-xl p-3`）导致边角挤压而非同心圆角公式（`R_inner = R_outer - Padding`）、Flex 子项漏写 `min-w-0` 把中文按钮挤成竖排（`新\n建`）、中文误加 `italic` 伪斜体切变、未分层 CSS 压过 Tailwind v4 `@layer utilities`（`md:hidden` 失效），或多主题复制视图树导致结构漂移。
 
-`craft-web-ui` 将这些去伪存真的实战规律收敛为 **7 道闭环执行门禁**、跨栈标准代码配方与零依赖自动化巡检工具。
+`craft-web-ui` 将上述全维度实战准则沉淀为 **7 道闭环执行门禁**、5 份渐进式参考手册与 **22 条规则的零依赖静态/DOM 巡检工具**。
 
 ---
 
@@ -79,12 +78,13 @@ flowchart LR
 | :--- | :--- |
 | [`SKILL.md`](SKILL.md) | 渐进式披露主指令文件与 7 道工程门禁流程 |
 | [`agents/openai.yaml`](agents/openai.yaml) | Agent 界面元数据与默认唤起提示词 |
-| [`references/do-and-donot-matrix.md`](references/do-and-donot-matrix.md) | 覆盖表单、焦点、动效、2026 空间布局与级联层的 Do / Do Not 对照表 |
-| [`references/stack-recipes.md`](references/stack-recipes.md) | Nuxt 4 (`@nuxt/ui` v4) 与 Next.js (`shadcn/ui` + `motion/react`) 对照代码配方 |
-| [`references/cognitive-traps-field-notes.md`](references/cognitive-traps-field-notes.md) | 8 个导致 AI 前端“半成品感”的真实认知陷阱与根治方案 |
-| [`references/qa-acceptance-checklist.md`](references/qa-acceptance-checklist.md) | 交付前真机 DOM 断言、窄屏溢出校验与浮层截图验收清单 |
-| [`scripts/scan_ui_stack.mjs`](scripts/scan_ui_stack.mjs) | 零依赖技术栈、无头组件库、Tailwind v4 与 CSS 冲突扫描脚本 |
-| [`scripts/audit_ui_hygiene.mjs`](scripts/audit_ui_hygiene.mjs) | 零依赖前端反模式静态巡检器（自动拦截原生表单泄漏、右下角 `//` 拖拽柄等 12 类问题） |
+| [`references/browser-native-hygiene.md`](references/browser-native-hygiene.md) | 16 类浏览器原生控件与伪元素清零手册 + 标准 `@layer base` 重置代码 |
+| [`references/do-and-donot-matrix.md`](references/do-and-donot-matrix.md) | 覆盖 8 大维度、45+ 条规则的 Do / Do Not 全景对照矩阵 |
+| [`references/cognitive-traps-field-notes.md`](references/cognitive-traps-field-notes.md) | 12 个导致 AI 前端“半成品感”的高频认知陷阱与根治方案 |
+| [`references/stack-recipes.md`](references/stack-recipes.md) | Nuxt 4 (`@nuxt/ui` v4) 与 Next.js (`shadcn/ui` + `motion/react`) 工作台、同心圆角发丝边框与全局变体配方 |
+| [`references/qa-acceptance-checklist.md`](references/qa-acceptance-checklist.md) | 10 项真机 DOM `page.evaluate()` 实时断言脚本与多视口/双主题验收清单 |
+| [`scripts/scan_ui_stack.mjs`](scripts/scan_ui_stack.mjs) | 零依赖技术栈、无头组件库、Tailwind v4 与 CSS 冲突前置扫描脚本 |
+| [`scripts/audit_ui_hygiene.mjs`](scripts/audit_ui_hygiene.mjs) | 22 条规则零依赖前端静态巡检器（覆盖原生残留、焦点、动效、中文排版与级联层陷阱） |
 | [`tests/tools.test.mjs`](tests/tools.test.mjs) | 基于 `node:test` 的自动化单测套件（由 GitHub Actions 持续验证） |
 
 ---

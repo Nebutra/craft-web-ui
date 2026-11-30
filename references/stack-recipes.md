@@ -10,6 +10,7 @@ Idiomatic patterns for wiring public headless component ecosystems with Tailwind
 /* main.css (Tailwind CSS v4) */
 @import "tailwindcss";
 /* Add `@import "@nuxt/ui";` when using Nuxt UI v4 */
+@variant dark (&:where(.dark, .dark *));
 
 @theme static {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Noto Sans SC", "PingFang SC", sans-serif;
@@ -31,6 +32,17 @@ Idiomatic patterns for wiring public headless component ecosystems with Tailwind
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Tailwind v4 Preflight defaults button cursor to default; restore pointer + touch-action */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
   /* Strip residual browser sub-control chrome inside wrapped inputs & textareas */
   textarea {
     resize: none;
@@ -285,7 +297,7 @@ Keep filters attached to the top edge of the panel they control, and keep routin
 
 ## 4. Global Variant Physics (`Tailwind Variants` / `CVA`)
 
-Define tactile feedback and elevation once in global config rather than repeating classes per button:
+Define tactile feedback, explicit property transitions (**never `transition-all`**), `whitespace-nowrap`, and `resize-none` once in global config:
 
 - **Nuxt UI v4 (`app/app.config.ts`)**:
   ```ts
@@ -294,18 +306,32 @@ Define tactile feedback and elevation once in global config rather than repeatin
       colors: { primary: "emerald", neutral: "zinc" },
       button: {
         slots: {
-          base: "font-medium transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]",
+          base: "shrink-0 whitespace-nowrap font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]",
+        },
+      },
+      input: {
+        slots: {
+          base: "text-base md:text-sm transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        },
+      },
+      textarea: {
+        slots: {
+          base: "resize-none field-sizing-content text-base md:text-sm transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
         },
       },
       select: {
-        slots: { content: "rounded-lg shadow-xl ring-1 ring-default/80" },
+        slots: {
+          content: "origin-(--reka-select-content-transform-origin) rounded-lg bg-clip-padding shadow-xl ring-1 ring-default/80",
+        },
       },
       modal: {
-        slots: { content: "rounded-xl shadow-2xl ring-1 ring-default/80" },
+        slots: {
+          content: "rounded-xl bg-clip-padding shadow-2xl ring-1 ring-default/80 overscroll-contain",
+        },
       },
       table: {
         slots: {
-          th: "py-2.5 px-4 text-xs font-medium text-muted tracking-wide",
+          th: "py-2.5 px-4 text-xs font-medium text-muted tracking-wide whitespace-nowrap",
           td: "py-2.5 px-4 text-[13px] text-default",
           tr: "transition-colors duration-100 data-[expanded=true]:bg-elevated/40 hover:bg-elevated/40",
         },
@@ -314,9 +340,71 @@ Define tactile feedback and elevation once in global config rather than repeatin
   })
   ```
 
-- **shadcn/ui (`components/ui/button.tsx`)**:
-  ```ts
+- **shadcn/ui (`components/ui/button.tsx` & `components/ui/textarea.tsx`)**:
+  ```tsx
+  // components/ui/button.tsx — shrink-0 + whitespace-nowrap + explicit transitions (zero transition-all)
   const buttonVariants = cva(
-    "inline-flex items-center justify-center gap-1.5 rounded-md text-[13px] font-medium transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+    "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[13px] font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 disabled:pointer-events-none disabled:opacity-50"
   )
+
+  // components/ui/textarea.tsx — resize-none + field-sizing-content + 16px mobile zoom guard + aria-invalid
+  function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+    return (
+      <textarea
+        data-slot="textarea"
+        className={cn(
+          "flex field-sizing-content min-h-20 max-h-60 w-full resize-none overflow-y-auto rounded-md border border-input bg-transparent bg-clip-padding px-3 py-2 text-base shadow-xs outline-none transition-colors md:text-sm dark:bg-input/30",
+          "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50",
+          "aria-invalid:border-destructive aria-invalid:ring-destructive/20 disabled:cursor-not-allowed disabled:opacity-50",
+          className
+        )}
+        {...props}
+      />
+    )
+  }
   ```
+
+---
+
+## 5. Concentric Border Radius & Dark-Mode Hairline Physics
+
+Avoid pinched corners (`rounded-xl` inside `rounded-xl p-3`) and murky translucent borders by pairing concentric radius math with `background-clip: padding-box`:
+
+```css
+.surface-card {
+  --card-radius: 12px;
+  --card-pad: 6px;
+  --inner-radius: max(0px, calc(var(--card-radius) - var(--card-pad)));
+
+  padding: var(--card-pad);
+  border-radius: var(--card-radius);
+  background-clip: padding-box;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.dark .surface-card {
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.surface-card__item {
+  border-radius: var(--inner-radius);
+}
+```
+
+---
+
+## 6. Width-Stable Loading Button (Zero Sibling Layout Jump)
+
+Keep the label in layout (`opacity-0`) while overlaying the centered spinner so button width never jumps between `"保存修改"` and loading state:
+
+```tsx
+<Button type="submit" disabled={isPending} className="relative">
+  <span className={isPending ? "opacity-0" : "opacity-100"}>Save Changes</span>
+  {isPending && (
+    <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+      <Loader2 className="size-4 animate-spin" />
+    </span>
+  )}
+</Button>
+```

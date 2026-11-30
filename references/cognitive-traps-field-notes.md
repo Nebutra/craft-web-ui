@@ -1,53 +1,77 @@
-# Field Notes: 8 Cognitive Traps That Cause "Almost Implemented" AI Frontends
+# Field Notes: 12 Cognitive Traps Behind "Almost Implemented" AI Frontends
 
-Even when a prompt explicitly specifies Design Tokens, Headless UI, Accessibility, and 2026 visual references, AI agents predictably stumble on eight subtle failure modes. Read this before refactoring or reviewing UI code.
+Even when a prompt explicitly names Design Tokens, Headless Primitives, `WCAG 2.2 AA`, and benchmark products (Linear, Vercel/Geist, Raycast), AI coding agents predictably stumble on **12 recurring failure modes**. Read this before writing or reviewing UI code.
 
 ---
 
 ## Trap 1 — Visual Mimicry Over Headless Wiring
 
-- **What the agent thinks**: *"I can quickly style `<select class="ui-select">` and `<input type="checkbox">` with CSS variables so it looks like Nuxt UI / shadcn without looking up the exact Select/Switch API."*
-- **What actually happens**: Closed controls look passable in a static thumbnail, but clicking `<select>` opens an OS-native popup window that ignores dark mode, custom typography, and border radii; native checkboxes lack indeterminate states and SVG stroke transitions.
-- **Cure**: Zero raw form tags outside `components/ui/*` or `components/skin/*`. Always wire the real Reka UI / Radix / Base UI / React Aria primitive and root portal provider.
+- **What the agent thinks**: *"I can style `<select class="ui-select">` and `<input type="checkbox">` with CSS variables so it looks like Nuxt UI / shadcn without looking up the exact component API."*
+- **What actually happens**: Closed controls look passable in a static thumbnail, but clicking `<select>` opens an OS-native popup window ignoring dark mode, fonts, and radii; native checkboxes lack indeterminate states and stroke motion.
+- **Cure**: Zero raw `<select>`, `<textarea>`, `<input type="checkbox|radio|date|color|range|file">`, `<progress>`, or `<details>` outside `components/ui/*` (`components/skin/*`). Wire the real Reka UI / Radix / Base UI / React Aria primitive and root portal provider.
 
-## Trap 2 — Tailwind CSS v4 `@layer` Cascade Inversion
+## Trap 2 — Residual Browser Sub-Controls Inside Component Wrappers
 
-- **What the agent thinks**: *"Adding `class="md:hidden"` to a button with a legacy `.btn-ghost { display: inline-flex }` class will hide it on desktop."*
-- **What actually happens**: Tailwind CSS v4 places all utilities inside `@layer utilities`. According to the CSS Cascade Layers specification, **any unlayered CSS rule beats every `@layer` rule regardless of selector specificity**! The mobile hamburger button stays visible on `1440px` desktop screens.
-- **Cure**: Never keep unlayered display/spacing classes in global CSS alongside Tailwind v4. Put custom classes inside `@layer components`, scope them cleanly, or wrap responsive visibility (`<div class="md:hidden">`).
+- **What the agent thinks**: *"I already switched to `<UTextarea>`, `<Textarea>`, and `<UInput type="number">`, so browser-native styles are 100% gone."*
+- **What actually happens**: Component wrappers still render native `<textarea>` and `<input>` nodes underneath! `@nuxt/ui` v4 `<UTextarea>` omits `resize-none` unless `autoresize` is passed, and stock `shadcn/ui` `<Textarea>` leaves `resize` enabled—exposing the browser's 1990s diagonal `//` `::-webkit-resizer` handle slicing right through rounded corners and letting users drag-break modal widths. `<input type="number">` pops gray OS spinbuttons on hover and **mutates values when scrolling the page while focused**; `<input type="search">` renders WebKit's blue Aqua `×`; `:-webkit-autofill` flashes pale-blue/yellow backgrounds over dark inputs.
+- **Cure**: Enforce `resize-none` + `autoresize` (`field-sizing: content`) on all textareas, apply the canonical `@layer base` sub-control reset (see [browser-native-hygiene.md](./browser-native-hygiene.md)), and guard number inputs against wheel-scroll mutation.
 
-## Trap 3 — Split-Brain Dark Mode
+## Trap 3 — Tailwind CSS v4 `@layer` Cascade Inversion & Missing Button Pointer
 
-- **What the agent thinks**: *"Adding `window.matchMedia('(prefers-color-scheme: dark)')` or `@media (prefers-color-scheme: dark)` ensures automatic dark mode."*
-- **What actually happens**: When the app also uses `@nuxtjs/color-mode` or `next-themes` (`html.dark`), an OS set to Light mode strips `.dark` or overrides half the CSS variables while the app's theme state says Dark—producing unreadable dark text on dark surfaces.
-- **Cure**: Single source of truth. Let `@nuxtjs/color-mode` or `next-themes` own `html.dark` exclusively, and bind every dark token block to `html.dark` / `.dark`.
+- **What the agent thinks**: *"Adding `class="md:hidden"` to a button with `.toolbar-btn { display: inline-flex }` will hide it on desktop, and `<button>` automatically has `cursor: pointer`."*
+- **What actually happens**: Two Tailwind v4 surprises strike at once: (1) all utilities live in native `@layer utilities`, so **any unlayered CSS rule beats `md:hidden` regardless of specificity**, leaving mobile buttons visible on `1440px` screens; (2) Tailwind v4 Preflight changed `<button>` to `cursor: default`, making custom buttons feel non-interactive.
+- **Cure**: Put custom classes inside `@layer components` / `@utility` (never unlayered), and add `button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }` in `@layer base`.
 
-## Trap 4 — The SSR Hydration `opacity: 0` Blank Screen
+## Trap 4 — Dynamic Class Interpolation Silently Purged by Tailwind
 
-- **What the agent thinks**: *"Wrapping every page view in `<Motion :initial="{ opacity: 0, y: 4 }" :animate="{ opacity: 1, y: 0 }">` adds smooth page entrance micro-motion."*
-- **What actually happens**: During Nuxt / Next.js SSR, `initial={{ opacity: 0 }}` renders `style="opacity: 0"` directly into the server HTML! Until client bundles download, parse, and hydrate, the main workspace renders completely blank.
-- **Cure**: Keep SSR page roots at `opacity: 1` and use a subtle transform-only CSS `@keyframes` (`translateY(3px) -> translateY(0)`). Reserve `initial={{ opacity: 0 }}` + `AnimatePresence` for client-mounted dynamic UI (contextual batch bars, inline `#expanded` rows, toasts).
+- **What the agent thinks**: *"I'll write ``className={`bg-${statusColor}-500/10 text-${statusColor}-400`}`` to keep my status badge concise."*
+- **What actually happens**: Tailwind's static source scanner never evaluates JavaScript template expressions—those classes are never generated, leaving status badges completely transparent in production.
+- **Cure**: Always map props to **complete, unbroken class strings** via `Tailwind Variants` (`tv`), `class-variance-authority` (`cva`), or explicit `Record<Status, string>` dictionaries.
 
-## Trap 5 — Temporal Dead Zone (TDZ) in Immediate Watchers
+## Trap 5 — Split-Brain Dark Mode & Blinding White Scrollbar Flashes
 
-- **What the agent thinks**: *"I'll group `watch(scopeId, () => { expandedRows.value = {} }, { immediate: true })` near the top with props, and declare `const expandedRows = ref({})` down near the table section."*
-- **What actually happens**: `pnpm build` and TypeScript pass with zero warnings, because `const` hoisting is legal at the type level—but `{ immediate: true }` executes synchronously at setup time before `expandedRows` is initialized, throwing `ReferenceError: Cannot access 'expandedRows' before initialization` the instant the user clicks that tab!
-- **Cure**: Declare all reactive state (`ref`, `reactive`, `useState`) strictly at the top of `<script setup>` / component body before any `computed` or `{ immediate: true }` watcher, and click every route/tab in a real browser during QA.
+- **What the agent thinks**: *"Adding `@media (prefers-color-scheme: dark)` alongside `.dark` covers all cases."*
+- **What actually happens**: When the OS is in Light mode and the app toggle is in Dark mode (or vice versa), half the tokens follow the OS while half follow `.dark`, producing unreadable dark-on-dark text; meanwhile, omitting `color-scheme: dark` on `.dark` causes modal/textarea scrollbars to render in blinding OS white.
+- **Cure**: Single root selector (`html.dark` + `@variant dark (&:where(.dark, .dark *))`), paired with `:root { color-scheme: light }` and `.dark { color-scheme: dark }`.
 
-## Trap 6 — Double Affordance Collisions (`+ + Add`)
+## Trap 6 — `transition-all` Layout Thrash & Center-Origin Popover Scaling
 
-- **What the agent thinks**: *"I'll pass `icon="i-lucide-plus"` to `UButton` and keep the button label `+ 添加入口`."*
-- **What actually happens**: The rendered button shows two plus signs side by side (`+ + 添加入口`).
-- **Cure**: Leading icon props replace ASCII punctuation prefixes (`+`, `→`, `×`). Inspect rendered screenshots—never trust source code reading alone.
+- **What the agent thinks**: *"Adding `transition-all duration-300` makes everything smooth, and `scale-0 -> scale-100` makes popovers feel lively."*
+- **What actually happens**: `transition-all` animates `width`, `height`, `padding`, and `font-size` during mount, resize, and theme toggles, causing layout thrash; scaling a dropdown from `center` or `scale(0)` makes menus look detached and rubbery.
+- **Cure**: Ban `transition-all`—animate explicit properties (`transition-colors`, `transition-transform`) under `180ms` `ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`). Scale popovers from `0.96 -> 1` anchored to `var(--reka-popover-content-transform-origin)` / `var(--radix-popover-content-transform-origin)`, and remove entrance delays on `100+/day` actions (`⌘K`, sibling tooltips).
 
-## Trap 7 — Structural Drift from Forked Theme Views
+## Trap 7 — The SSR Hydration `opacity: 0` Blank Screen & Render Mismatches
 
-- **What the agent thinks**: *"To add a new visual style cleanly without breaking the old one, I'll create `v2/DashboardView.vue` alongside `v1/DashboardView.vue`."*
-- **What actually happens**: While writing the second template, the agent moves the scope switcher from topbar to sidebar, detaches the filter toolbar from the table card, and changes empty-state button order. Toggling themes mutates the entire information architecture.
-- **Cure**: **L3–L5 Single Skeleton Invariance**. Keep one canonical view tree for layout, slots, and workflows; isolate visual differences inside L0–L2 tokens and primitive adapters (`components/ui/*` or `components/skin/*`).
+- **What the agent thinks**: *"Wrapping every page view in `<Motion :initial="{ opacity: 0, y: 4 }">` gives smooth page transitions."*
+- **What actually happens**: SSR serializes `style="opacity: 0"` into initial HTML—the entire workspace flashes blank until JS downloads and hydrates. Similarly, rendering `new Date().toLocaleTimeString()` or `window.innerWidth` directly in SSR templates triggers hydration mismatches that reset input focus.
+- **Cure**: Keep SSR page roots at `opacity: 1` with transform-only CSS `@keyframes` (`translateY(3px) -> 0`); defer client-only timestamps/viewport reads to `onMounted` / `useEffect` or `<ClientOnly>`.
 
-## Trap 8 — Residual Browser Sub-Control Chrome Inside Component Wrappers
+## Trap 8 — Concentric Radius Pinching & Double-Stacked `2px` Borders
 
-- **What the agent thinks**: *"I already replaced `<textarea>` and `<input>` with `<UTextarea>` / `shadcn` `<Textarea>` and `<UInput type="number">`, so browser-native styles are 100% gone."*
-- **What actually happens**: Component wrappers still render native `<textarea>` and `<input>` nodes underneath! By default, `@nuxt/ui` v4 `<UTextarea>` only adds `resize-none` when `autoresize` is passed, and stock `shadcn/ui` `<Textarea>` leaves `resize: both` untouched—exposing the browser's 1990s diagonal `//` `::-webkit-resizer` handle slicing right across the bottom-right rounded corner and allowing users to drag-break modal widths. Similarly, `<UInput type="number">` pops OS-native gray spinbuttons on hover, `<input type="search">` renders WebKit's blue Aqua `×` icon, and Chrome `:-webkit-autofill` flashes pale-blue backgrounds over dark inputs.
-- **Cure**: Configure `resize-none` + `autoresize` (`maxrows` / `field-sizing: content`) on all textarea variants, and include a global `@layer base` sub-control reset stripping `textarea::-webkit-resizer`, `input[type="number"]::-webkit-inner-spin-button` (`appearance: textfield`), `input[type="search"]::-webkit-search-cancel-button`, and `:-webkit-autofill` background flashes alongside explicit `:root` / `.dark` `color-scheme`.
+- **What the agent thinks**: *"Everything modern uses `rounded-xl`, so I'll put `rounded-xl` cards with `border` inside a `rounded-xl p-3 border` panel."*
+- **What actually happens**: Equal inner and outer radii look optically pinched at the corners, and adjacent bordered containers create heavy `2px` seams or murky edges where background fills bleed under translucent dark borders.
+- **Cure**: Apply concentric math (`R_inner = max(0, R_outer - Padding)`), use `background-clip: padding-box` with `rgba(255,255,255,0.08)` hairlines, and bind toolbars/tables inside one shared bordered `Panel` (`divide-y`) instead of stacking separate bordered boxes.
+
+## Trap 9 — Flex `min-w-0` Omission, CJK Vertical Button Stacking & Synthetic Italics
+
+- **What the agent thinks**: *"Adding `truncate` on the title span inside a flex row will ellipsis long names, and `italic uppercase tracking-widest` looks editorial on subtitles."*
+- **What actually happens**: Flex children default to `min-width: auto`, so `truncate` does nothing—long titles expand the flex item, crush adjacent Chinese buttons (`新建歌单`) into vertical 4-line stacks (`新\n建\n歌\n单`), and cause horizontal page overflow! Meanwhile, `italic` synthesizes ugly slanted glyph shear on Chinese characters, and `tracking-widest` breaks CJK legibility.
+- **Cure**: Put `min-w-0` on every truncating flex/grid ancestor, put `shrink-0 whitespace-nowrap` on every `Button`/`Badge`/`Tab`/`Kbd`, and ban `italic` and wide `letter-spacing` on CJK copy.
+
+## Trap 10 — Naked `outline-none`, Pointer `:focus` Boxes & `<div onClick>` Fake Buttons
+
+- **What the agent thinks**: *"Browser outlines look ugly, so I'll add `outline-none`, and I'll make this card row clickable with `<div @click="open(row)">`."*
+- **What actually happens**: Keyboard users lose all focus visibility (or `focus:ring-2` leaves annoying boxes on mouse clicks), while `<div @click>` cannot be reached via `Tab` or triggered via `Enter`/`Space`.
+- **Cure**: Always pair `outline-none` with `focus-visible:ring-2`, and use semantic `<button type="button">` or `<a>`/`<Link>` for every interactive target.
+
+## Trap 11 — Temporal Dead Zone (TDZ) in Immediate Watchers
+
+- **What the agent thinks**: *"I'll place `watch(channelId, () => { expanded.value = {} }, { immediate: true })` near props at the top, and declare `const expanded = ref({})` down near the table helpers."*
+- **What actually happens**: `tsc` and `build` succeed with zero warnings, but `{ immediate: true }` runs synchronously before `const expanded` is initialized—crashing the view with `ReferenceError: Cannot access 'expanded' before initialization` on click!
+- **Cure**: Declare all `ref` / `reactive` / `useState` state strictly at the top of setup before any `computed`, `watch`, or effect, and click through every route/tab in a real browser.
+
+## Trap 12 — Structural Drift Across Themes & Double Affordances (`+ + Add`)
+
+- **What the agent thinks**: *"I'll duplicate `OrdersView` into `v2/OrdersView` for the new skin, and pass `icon='i-lucide-plus'` to `<UButton>+ 添加入口</UButton>`."*
+- **What actually happens**: Forked views drift in DOM structure and control coordinates when switching skins, while leading icon props combined with `+ ` text render `+ + 添加入口`.
+- **Cure**: Enforce **L3–L5 Single Skeleton Invariance** (one view tree, swappable L0–L2 primitive adapters), and strip ASCII symbol prefixes whenever passing icon props.
