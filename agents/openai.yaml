@@ -1,0 +1,4 @@
+interface:
+  display_name: "Craft Web UI"
+  short_description: "Ship 2026 unicorn-grade headless Web UIs without AI frontend slop"
+  default_prompt: "Use $craft-web-ui to audit or build this interface with 100% headless primitives, focus-visible hygiene, SSR-safe micro-motion, cohesive panels, and automated browser verification."

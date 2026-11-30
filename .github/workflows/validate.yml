@@ -1,0 +1,23 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check CLI syntax
+        run: |
+          node --check scripts/scan_ui_stack.mjs
+          node --check scripts/audit_ui_hygiene.mjs
+      - name: Run unit tests & skill integrity checks
+        run: node --test tests/*.test.mjs

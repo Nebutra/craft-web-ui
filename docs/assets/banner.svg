@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" fill="none">
+  <defs>
+    <radialGradient id="emeraldGlow" cx="0.22" cy="0.3" r="0.55">
+      <stop offset="0%" stop-color="#00DC82" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#08080A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid4px" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Matte Outer Canvas -->
+  <rect width="1200" height="460" rx="16" fill="#08080A"/>
+  <rect width="1200" height="460" rx="16" fill="url(#grid4px)"/>
+  <rect width="1200" height="460" rx="16" fill="url(#emeraldGlow)"/>
+  <rect x="0.5" y="0.5" width="1199" height="459" rx="15.5" stroke="#FFFFFF" stroke-opacity="0.09"/>
+
+  <!-- Left Editorial Spec Column -->
+  <g transform="translate(48, 56)">
+    <rect x="0" y="0" width="116" height="24" rx="4" fill="#00DC82" fill-opacity="0.12" stroke="#00DC82" stroke-opacity="0.35"/>
+    <circle cx="13" cy="12" r="3.5" fill="#00DC82"/>
+    <text x="24" y="16" fill="#00DC82" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600">AGENT SKILL</text>
+
+    <text x="0" y="72" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="38" font-weight="600" letter-spacing="-0.03em">craft-web-ui</text>
+    <text x="0" y="106" fill="#00DC82" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="500">Specs in. Craft out.</text>
+
+    <text x="0" y="146" fill="#A1A1AA" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5">Eliminate "almost implemented" AI</text>
+    <text x="0" y="168" fill="#A1A1AA" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5">frontend slop across Vue/Nuxt &amp; React/Next.</text>
+
+    <!-- 4 Engineering Pillars -->
+    <g transform="translate(0, 206)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">
+      <rect x="0" y="0" width="320" height="30" rx="6" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.08"/>
+      <text x="12" y="19" fill="#00DC82">01</text>
+      <text x="38" y="19" fill="#E4E4E7">100% Headless · 0 Native Form Leaks</text>
+
+      <rect x="0" y="38" width="320" height="30" rx="6" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.08"/>
+      <text x="12" y="57" fill="#00DC82">02</text>
+      <text x="38" y="57" fill="#E4E4E7">layoutId Spring Pill · focus-visible</text>
+
+      <rect x="0" y="76" width="320" height="30" rx="6" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.08"/>
+      <text x="12" y="95" fill="#00DC82">03</text>
+      <text x="38" y="95" fill="#E4E4E7">Recessed Sheet · Cohesive Data Panels</text>
+
+      <rect x="0" y="114" width="320" height="30" rx="6" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.08"/>
+      <text x="12" y="133" fill="#00DC82">04</text>
+      <text x="38" y="133" fill="#E4E4E7">Single Skeleton · Zero Theme Drift</text>
+    </g>
+  </g>
+
+  <!-- Right Wireframe Blueprint: 2026 Recessed Workspace Architecture -->
+  <g transform="translate(416, 36)">
+    <!-- Outer App Shell Frame -->
+    <rect x="0" y="0" width="740" height="388" rx="12" fill="#0A0A0D" stroke="#FFFFFF" stroke-opacity="0.1"/>
+
+    <!-- Calm 168px Left Rail -->
+    <g transform="translate(14, 16)">
+      <rect x="4" y="4" width="10" height="10" rx="2.5" fill="#00DC82"/>
+      <text x="22" y="13" fill="#FAFAFA" font-family="-apple-system, Inter, sans-serif" font-size="12" font-weight="600">Console</text>
+      <rect x="114" y="2" width="26" height="15" rx="3" fill="#16161B" stroke="#FFFFFF" stroke-opacity="0.08"/>
+      <text x="121" y="12.5" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="9.5">v4</text>
+
+      <!-- Scope Switcher -->
+      <rect x="0" y="28" width="144" height="26" rx="6" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.09"/>
+      <text x="10" y="45" fill="#E4E4E7" font-family="-apple-system, Inter, sans-serif" font-size="11" font-weight="500">Production</text>
+      <text x="76" y="45" fill="#71717A" font-family="ui-monospace, monospace" font-size="10">us-east</text>
+
+      <!-- Command Trigger -->
+      <rect x="0" y="60" width="144" height="24" rx="6" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.06"/>
+      <text x="10" y="76" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="10.5">Search…</text>
+      <rect x="114" y="65" width="24" height="14" rx="3" fill="#18181E" stroke="#FFFFFF" stroke-opacity="0.09"/>
+      <text x="119" y="75" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="9">⌘K</text>
+
+      <!-- Shared-Layout Spring Active Pill -->
+      <text x="6" y="106" fill="#52525B" font-family="ui-monospace, monospace" font-size="9" font-weight="600">OPERATIONS</text>
+      <rect x="0" y="114" width="144" height="28" rx="6" fill="#16161B" stroke="#00DC82" stroke-opacity="0.45"/>
+      <circle cx="13" cy="128" r="3.5" fill="#00DC82"/>
+      <text x="25" y="132" fill="#FAFAFA" font-family="-apple-system, Inter, sans-serif" font-size="11.5" font-weight="500">Deployments</text>
+      <rect x="118" y="121" width="18" height="14" rx="3" fill="#00DC82" fill-opacity="0.15"/>
+      <text x="124" y="131" fill="#00DC82" font-family="ui-monospace, monospace" font-size="9.5">3</text>
+
+      <text x="25" y="160" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="11.5">Policies &amp; Access</text>
+      <text x="25" y="186" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="11.5">Edge Routing</text>
+      <text x="25" y="212" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="11.5">Audit Stream</text>
+
+      <!-- Callout Label -->
+      <text x="2" y="346" fill="#00DC82" font-family="ui-monospace, monospace" font-size="9.5">layoutId spring pill</text>
+    </g>
+
+    <!-- Recessed Main Workspace Sheet (md:my-2 md:mr-2 md:rounded-xl) -->
+    <g transform="translate(172, 8)">
+      <rect x="0" y="0" width="560" height="372" rx="10" fill="#0E0E12" stroke="#FFFFFF" stroke-opacity="0.09"/>
+
+      <!-- Quiet Top Utility Strip -->
+      <line x1="0" y1="34" x2="560" y2="34" stroke="#FFFFFF" stroke-opacity="0.07"/>
+      <text x="18" y="21" fill="#A1A1AA" font-family="ui-monospace, monospace" font-size="10.5">scope=us-east · v2026.11</text>
+      <rect x="444" y="9" width="98" height="18" rx="4" fill="#16161B" stroke="#FFFFFF" stroke-opacity="0.09"/>
+      <text x="454" y="21" fill="#D4D4D8" font-family="ui-monospace, monospace" font-size="9.5">Dark · 12px</text>
+
+      <!-- Two-Row Precision Header -->
+      <text x="20" y="64" fill="#FAFAFA" font-family="-apple-system, Inter, sans-serif" font-size="16" font-weight="600">Deployments</text>
+      <text x="136" y="64" fill="#00DC82" font-family="-apple-system, Inter, sans-serif" font-size="11.5" font-weight="500">Active</text>
+      <line x1="136" y1="71" x2="172" y2="71" stroke="#00DC82" stroke-width="2"/>
+      <text x="188" y="64" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="11.5">Templates</text>
+
+      <!-- Single Solid Primary CTA -->
+      <rect x="452" y="47" width="88" height="24" rx="6" fill="#00DC82"/>
+      <text x="466" y="63" fill="#052E16" font-family="-apple-system, Inter, sans-serif" font-size="11" font-weight="600">Release</text>
+
+      <!-- Row 2: Tabular-Nums KPI Strip -->
+      <text x="20" y="90" fill="#FAFAFA" font-family="ui-monospace, monospace" font-size="12" font-weight="600">142</text>
+      <text x="48" y="90" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="11">Total</text>
+      <text x="92" y="90" fill="#FAFAFA" font-family="ui-monospace, monospace" font-size="12" font-weight="600">99.98%</text>
+      <text x="144" y="90" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="11">Healthy</text>
+      <text x="202" y="90" fill="#F59E0B" font-family="ui-monospace, monospace" font-size="12" font-weight="600">3</text>
+      <text x="215" y="90" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="11">Pending</text>
+
+      <!-- Cohesive Panel (FilterToolbar + DataGrid + Inline Expand) -->
+      <g transform="translate(20, 106)">
+        <rect x="0" y="0" width="520" height="246" rx="8" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.08"/>
+
+        <!-- Attached Panel Filter Bar -->
+        <rect x="0" y="0" width="520" height="38" rx="8" fill="#15151A"/>
+        <line x1="0" y1="38" x2="520" y2="38" stroke="#FFFFFF" stroke-opacity="0.07"/>
+
+        <!-- Segmented Pill -->
+        <rect x="10" y="8" width="142" height="22" rx="5" fill="#0C0C0F" stroke="#FFFFFF" stroke-opacity="0.07"/>
+        <rect x="12" y="10" width="46" height="18" rx="4" fill="#202028"/>
+        <text x="22" y="22" fill="#FAFAFA" font-family="-apple-system, Inter, sans-serif" font-size="10">All</text>
+        <text x="68" y="22" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="10">Live</text>
+        <text x="106" y="22" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="10">Draft</text>
+
+        <!-- Headless Select Trigger -->
+        <rect x="162" y="8" width="118" height="22" rx="5" fill="#0C0C0F" stroke="#00DC82" stroke-opacity="0.55"/>
+        <text x="172" y="22" fill="#E4E4E7" font-family="-apple-system, Inter, sans-serif" font-size="10">Region: Global</text>
+        <text x="266" y="22" fill="#00DC82" font-family="ui-monospace, monospace" font-size="9">▾</text>
+
+        <!-- Table Row 1 (Expanded) -->
+        <text x="16" y="62" fill="#71717A" font-family="ui-monospace, monospace" font-size="10.5">#01</text>
+        <text x="52" y="62" fill="#FAFAFA" font-family="-apple-system, Inter, sans-serif" font-size="11.5" font-weight="500">edge-gateway-v4</text>
+        <rect x="336" y="49" width="76" height="18" rx="4" fill="#00DC82" fill-opacity="0.12"/>
+        <text x="346" y="61" fill="#00DC82" font-family="ui-monospace, monospace" font-size="9.5">✓ Active</text>
+        <text x="476" y="62" fill="#A1A1AA" font-family="-apple-system, Inter, sans-serif" font-size="10.5">Fold</text>
+
+        <!-- Inline #expanded Panel -->
+        <rect x="14" y="74" width="492" height="68" rx="6" fill="#0B0B0E" stroke="#FFFFFF" stroke-opacity="0.08"/>
+        <text x="26" y="92" fill="#71717A" font-family="ui-monospace, monospace" font-size="9.5">INLINE #EXPANDED — ZERO CONTEXT LOSS</text>
+        <rect x="26" y="102" width="180" height="26" rx="5" fill="#141419" stroke="#FFFFFF" stroke-opacity="0.09"/>
+        <text x="36" y="118" fill="#E4E4E7" font-family="ui-monospace, monospace" font-size="10">max_concurrency = 64</text>
+        <!-- Headless Switch -->
+        <rect x="224" y="106" width="32" height="18" rx="9" fill="#00DC82"/>
+        <circle cx="247" cy="115" r="6.5" fill="#052E16"/>
+        <text x="264" y="118" fill="#D4D4D8" font-family="-apple-system, Inter, sans-serif" font-size="10.5">Canary Guard</text>
+
+        <!-- Table Row 2 -->
+        <line x1="0" y1="154" x2="520" y2="154" stroke="#FFFFFF" stroke-opacity="0.06"/>
+        <text x="16" y="178" fill="#71717A" font-family="ui-monospace, monospace" font-size="10.5">#02</text>
+        <text x="52" y="178" fill="#E4E4E7" font-family="-apple-system, Inter, sans-serif" font-size="11.5">auth-token-signer</text>
+        <rect x="336" y="165" width="82" height="18" rx="4" fill="#F59E0B" fill-opacity="0.14"/>
+        <text x="346" y="177" fill="#F59E0B" font-family="ui-monospace, monospace" font-size="9.5">⏱ Pending</text>
+        <text x="476" y="178" fill="#71717A" font-family="-apple-system, Inter, sans-serif" font-size="10.5">Edit</text>
+
+        <!-- Portal Popover Floating Above Overflow Container -->
+        <g transform="translate(162, 34)">
+          <rect x="0" y="0" width="148" height="68" rx="7" fill="#18181F" stroke="#FFFFFF" stroke-opacity="0.16"/>
+          <rect x="5" y="5" width="138" height="24" rx="4" fill="#24242E"/>
+          <text x="13" y="20" fill="#FAFAFA" font-family="-apple-system, Inter, sans-serif" font-size="10.5">Global Edge</text>
+          <text x="126" y="20" fill="#00DC82" font-family="ui-monospace, monospace" font-size="10">✓</text>
+          <text x="13" y="44" fill="#A1A1AA" font-family="-apple-system, Inter, sans-serif" font-size="10.5">EU Sovereign</text>
+          <text x="13" y="61" fill="#00DC82" font-family="ui-monospace, monospace" font-size="8.5">Reka / Radix Portal</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
