@@ -54,10 +54,13 @@ Drop this once into your root stylesheet (`main.css` / `globals.css`) right afte
     touch-action: manipulation;
   }
 
-  /* 1. Kill native textarea '//' corner resize handle everywhere */
+  /* 1. Kill native textarea '//' corner resize handle everywhere.
+   * Note: Do NOT set bare `field-sizing: content` globally without `min-height`,
+   * because CSS `field-sizing: content` overrides HTML `rows="4"` and collapses
+   * empty textareas to 1 line! Pair `field-sizing-content` with `min-h-20` on the
+   * component, or use framework `autoresize` (`UTextarea autoresize`). */
   textarea {
     resize: none;
-    field-sizing: content;
   }
   textarea::-webkit-resizer {
     display: none;

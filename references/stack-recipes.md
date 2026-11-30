@@ -316,7 +316,7 @@ Define tactile feedback, explicit property transitions (**never `transition-all`
       },
       textarea: {
         slots: {
-          base: "resize-none field-sizing-content text-base md:text-sm transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+          base: "resize-none text-base md:text-sm transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
         },
       },
       select: {

@@ -66,7 +66,7 @@ Load the matching reference manual before editing components or stylesheets:
 - **Root Portal Context**: Wrap Nuxt in `<UApp :toaster="{ position: 'bottom-right' }">`; wrap Next.js in `ThemeProvider` (`attribute="class"`), `TooltipProvider` (`delayDuration={200}`), and `Toaster`.
 - **Mandatory `@layer base` Reset** (see [references/browser-native-hygiene.md](./references/browser-native-hygiene.md)):
   - Restore `cursor: pointer` + `touch-action: manipulation` on `button:not(:disabled), [role="button"]:not([aria-disabled="true"])` (Tailwind v4 Preflight defaults buttons to `cursor: default`).
-  - Set `-webkit-tap-highlight-color: transparent`, `textarea { resize: none; field-sizing: content }`, strip `::-webkit-resizer`, `::-webkit-inner-spin-button`, `::-webkit-search-cancel-button`, and neutralize `:-webkit-autofill` color flashes.
+  - Set `-webkit-tap-highlight-color: transparent`, `textarea { resize: none }`, strip `::-webkit-resizer`, `::-webkit-inner-spin-button`, `::-webkit-search-cancel-button`, and neutralize `:-webkit-autofill` color flashes. *(Never set bare `field-sizing: content` without `min-h-20`, or empty `rows="4"` textareas collapse to 1 line!)*
 - **Centralized Variants**: Configure press feedback (`active:scale-[0.98]`), explicit property transitions (**ban `transition-all`**), `resize-none` on textareas, and compact cell density once in `app.config.ts` or `components/ui/*`.
 
 ### Gate 3 — Eradicate All 16 Browser-Native Element & Sub-Control Leaks
