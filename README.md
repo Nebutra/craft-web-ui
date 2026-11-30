@@ -23,7 +23,7 @@ Eliminate "almost implemented" AI frontend slop across **Vue / Nuxt** (`@nuxt/ui
 
 Even when you give an AI coding agent a thorough prompt naming Design Tokens, Headless Primitives, Accessibility (`WCAG 2.2 AA`), and modern visual references (Linear, Vercel/Geist, Raycast), the first pass routinely lands in the **Uncanny Valley of AI Frontend**:
 
-- ❌ **Visual Mimicry**: Hand-rolled `.my-select` CSS around raw `<select>` and `<input type="checkbox">` tags that pop open OS-native menus ignoring dark mode, fonts, and border radii.
+- ❌ **Visual Mimicry & Residual Sub-Controls**: Hand-rolled `.my-select` CSS around raw `<select>` and `<input type="checkbox">` tags that pop open OS-native menus, or wrapped `<UTextarea>` / `<Textarea>` and `<input type="number">` fields that still leak browser-native `//` corner resize handles and gray spinbuttons across rounded dark-mode corners.
 - ❌ **Boxy Focus & 2016 Active Bars**: Mouse clicks leaving browser `:focus` rectangles, or active sidebar items using rigid `inset 2px` left borders instead of shared-layout spring pills (`layoutId`).
 - ❌ **SSR Blank-Screen Motion Traps**: Wrapping SSR pages in `<Motion :initial="{ opacity: 0 }">`, emitting `style="opacity: 0"` into server HTML so the workspace flashes blank before hydration.
 - ❌ **Tailwind v4 Cascade Inversions**: Unlayered legacy CSS silently outranking `@layer utilities` (`md:hidden`), or `@media (prefers-color-scheme: dark)` fighting `.dark` class toggles.
@@ -81,10 +81,10 @@ flowchart LR
 | [`agents/openai.yaml`](agents/openai.yaml) | Agent UI metadata and default invocation prompt |
 | [`references/do-and-donot-matrix.md`](references/do-and-donot-matrix.md) | 20+ concrete Do vs. Do Not rules across forms, focus, motion, layout, and cascade |
 | [`references/stack-recipes.md`](references/stack-recipes.md) | Side-by-side Nuxt 4 (`@nuxt/ui` v4) & Next.js (`shadcn/ui` + `motion/react`) recipes |
-| [`references/cognitive-traps-field-notes.md`](references/cognitive-traps-field-notes.md) | Post-mortem field notes on the 7 subtle traps that break AI frontends |
+| [`references/cognitive-traps-field-notes.md`](references/cognitive-traps-field-notes.md) | Post-mortem field notes on the 8 subtle traps that break AI frontends |
 | [`references/qa-acceptance-checklist.md`](references/qa-acceptance-checklist.md) | Pre-handoff live DOM assertions, viewport checks, and popover screenshot protocol |
 | [`scripts/scan_ui_stack.mjs`](scripts/scan_ui_stack.mjs) | Zero-dependency CLI scanner for frameworks, headless kits, Tailwind v4, and CSS risks |
-| [`scripts/audit_ui_hygiene.mjs`](scripts/audit_ui_hygiene.mjs) | Zero-dependency static linter catching native `<select>`/`<input>` leaks & UI slop |
+| [`scripts/audit_ui_hygiene.mjs`](scripts/audit_ui_hygiene.mjs) | Zero-dependency static linter catching native `<select>`/`<input>`/`<textarea>` & resize-grip leaks (12 rules) |
 | [`tests/tools.test.mjs`](tests/tools.test.mjs) | `node:test` automated test suite validated in CI |
 
 ---

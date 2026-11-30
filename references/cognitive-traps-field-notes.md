@@ -1,6 +1,6 @@
-# Field Notes: 7 Cognitive Traps That Cause "Almost Implemented" AI Frontends
+# Field Notes: 8 Cognitive Traps That Cause "Almost Implemented" AI Frontends
 
-Even when a prompt explicitly specifies Design Tokens, Headless UI, Accessibility, and 2026 visual references, AI agents predictably stumble on seven subtle failure modes. Read this before refactoring or reviewing UI code.
+Even when a prompt explicitly specifies Design Tokens, Headless UI, Accessibility, and 2026 visual references, AI agents predictably stumble on eight subtle failure modes. Read this before refactoring or reviewing UI code.
 
 ---
 
@@ -45,3 +45,9 @@ Even when a prompt explicitly specifies Design Tokens, Headless UI, Accessibilit
 - **What the agent thinks**: *"To add a new visual style cleanly without breaking the old one, I'll create `v2/DashboardView.vue` alongside `v1/DashboardView.vue`."*
 - **What actually happens**: While writing the second template, the agent moves the scope switcher from topbar to sidebar, detaches the filter toolbar from the table card, and changes empty-state button order. Toggling themes mutates the entire information architecture.
 - **Cure**: **L3–L5 Single Skeleton Invariance**. Keep one canonical view tree for layout, slots, and workflows; isolate visual differences inside L0–L2 tokens and primitive adapters (`components/ui/*` or `components/skin/*`).
+
+## Trap 8 — Residual Browser Sub-Control Chrome Inside Component Wrappers
+
+- **What the agent thinks**: *"I already replaced `<textarea>` and `<input>` with `<UTextarea>` / `shadcn` `<Textarea>` and `<UInput type="number">`, so browser-native styles are 100% gone."*
+- **What actually happens**: Component wrappers still render native `<textarea>` and `<input>` nodes underneath! By default, `@nuxt/ui` v4 `<UTextarea>` only adds `resize-none` when `autoresize` is passed, and stock `shadcn/ui` `<Textarea>` leaves `resize: both` untouched—exposing the browser's 1990s diagonal `//` `::-webkit-resizer` handle slicing right across the bottom-right rounded corner and allowing users to drag-break modal widths. Similarly, `<UInput type="number">` pops OS-native gray spinbuttons on hover, `<input type="search">` renders WebKit's blue Aqua `×` icon, and Chrome `:-webkit-autofill` flashes pale-blue backgrounds over dark inputs.
+- **Cure**: Configure `resize-none` + `autoresize` (`maxrows` / `field-sizing: content`) on all textarea variants, and include a global `@layer base` sub-control reset stripping `textarea::-webkit-resizer`, `input[type="number"]::-webkit-inner-spin-button` (`appearance: textfield`), `input[type="search"]::-webkit-search-cancel-button`, and `:-webkit-autofill` background flashes alongside explicit `:root` / `.dark` `color-scheme`.

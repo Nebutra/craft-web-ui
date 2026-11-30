@@ -23,7 +23,7 @@
 
 即便你在提示词中明确给出了 Design Tokens、Component Gallery、Application Shell、无障碍（`WCAG 2.2 AA`）以及 Linear / Vercel / Raycast 等高标准参考，AI 生成的前端代码依然极易掉进**「AI 前端恐怖谷」**：
 
-- ❌ **视觉模仿惰性（Visual Mimicry）**：手写 `.my-select` CSS 去包裹原生 `<select>` 和 `<input type="checkbox">`，静态看像那么回事，一点开下拉菜单立刻弹出操作系统原生白底弹窗。
+- ❌ **视觉模仿惰性与内层原生残留**：手写 `.my-select` CSS 去包裹原生 `<select>` 和 `<input type="checkbox">` 导致点开弹出系统白底菜单；或即便换了 `<UTextarea>` / `<Textarea>` 与 `type="number"`，右下角仍残留浏览器原生 `//` 斜向拖拽柄切穿圆角、悬浮仍冒出系统灰色微调箭头。
 - ❌ **生硬侧边框与焦点残留**：鼠标点击按钮留下突兀外框（滥用 `:focus` 而非 `:focus-visible`）；侧栏选中态用 `inset 2px` 左边框硬切，缺乏共享布局弹簧胶囊（`layoutId`）的空间连续性。
 - ❌ **SSR 水合空白陷阱**：在 SSR 页面根节点套 `<Motion :initial="{ opacity: 0 }">`，导致服务端直出 HTML 带上 `style="opacity: 0"`，水合前整屏空白闪烁。
 - ❌ **Tailwind CSS v4 级联层倒挂**：未分层的遗留 CSS 优先级天然压过 `@layer utilities`（导致 `md:hidden` 在桌面端失效），或 `@media (prefers-color-scheme: dark)` 与 `.dark` 类切换器冲突。
@@ -81,10 +81,10 @@ flowchart LR
 | [`agents/openai.yaml`](agents/openai.yaml) | Agent 界面元数据与默认唤起提示词 |
 | [`references/do-and-donot-matrix.md`](references/do-and-donot-matrix.md) | 覆盖表单、焦点、动效、2026 空间布局与级联层的 Do / Do Not 对照表 |
 | [`references/stack-recipes.md`](references/stack-recipes.md) | Nuxt 4 (`@nuxt/ui` v4) 与 Next.js (`shadcn/ui` + `motion/react`) 对照代码配方 |
-| [`references/cognitive-traps-field-notes.md`](references/cognitive-traps-field-notes.md) | 7 个导致 AI 前端“半成品感”的真实认知陷阱与根治方案 |
+| [`references/cognitive-traps-field-notes.md`](references/cognitive-traps-field-notes.md) | 8 个导致 AI 前端“半成品感”的真实认知陷阱与根治方案 |
 | [`references/qa-acceptance-checklist.md`](references/qa-acceptance-checklist.md) | 交付前真机 DOM 断言、窄屏溢出校验与浮层截图验收清单 |
 | [`scripts/scan_ui_stack.mjs`](scripts/scan_ui_stack.mjs) | 零依赖技术栈、无头组件库、Tailwind v4 与 CSS 冲突扫描脚本 |
-| [`scripts/audit_ui_hygiene.mjs`](scripts/audit_ui_hygiene.mjs) | 零依赖前端反模式静态巡检器（自动拦截原生 `<select>`/`<input>` 泄漏等 10 类问题） |
+| [`scripts/audit_ui_hygiene.mjs`](scripts/audit_ui_hygiene.mjs) | 零依赖前端反模式静态巡检器（自动拦截原生表单泄漏、右下角 `//` 拖拽柄等 12 类问题） |
 | [`tests/tools.test.mjs`](tests/tools.test.mjs) | 基于 `node:test` 的自动化单测套件（由 GitHub Actions 持续验证） |
 
 ---

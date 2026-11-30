@@ -109,6 +109,8 @@ html.dark { --a: 2; }
     <div class="p-[17px] rounded-2xl shadow-xl">
       <select class="my-select"><option>A</option></select>
       <input type="checkbox" />
+      <textarea class="resize-y" />
+      <UTextarea placeholder="unguarded" />
       <UButton icon="i-lucide-plus" class="focus:ring-2">+ 添加条目</UButton>
     </div>
   </Motion>
@@ -122,6 +124,8 @@ html.dark { --a: 2; }
       const rules = new Set(parsed.findings.map(f => f.rule))
       assert.ok(rules.has("RAW_NATIVE_SELECT"))
       assert.ok(rules.has("RAW_NATIVE_CHECKBOX_RADIO"))
+      assert.ok(rules.has("RAW_NATIVE_TEXTAREA"))
+      assert.ok(rules.has("RESIZABLE_TEXTAREA_CHROME"))
       assert.ok(rules.has("STATIC_SIDE_BORDER_ACTIVE"))
       assert.ok(rules.has("SSR_OPACITY_ZERO_ROOT"))
       assert.ok(rules.has("NON_4PX_GRID_SPACING"))

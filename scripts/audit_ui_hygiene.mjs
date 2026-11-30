@@ -6,14 +6,16 @@
  * common AI frontend regressions:
  *   1. RAW_NATIVE_SELECT          — <select> outside primitive wrapper directories
  *   2. RAW_NATIVE_CHECKBOX_RADIO  — <input type="checkbox|radio"> outside primitive wrappers
- *   3. AD_HOC_MODAL_BACKDROP      — Hand-rolled fixed inset-0 modal masks outside wrappers
- *   4. STATIC_SIDE_BORDER_ACTIVE  — Rigid inset 2px/3px left-border active boxes
- *   5. POINTER_FOCUS_RING         — focus:ring-* used without focus-visible:ring-*
- *   6. SSR_OPACITY_ZERO_ROOT      — Top-level <Motion :initial="{ opacity: 0"> blank-screen trap
- *   7. NON_4PX_GRID_SPACING       — Arbitrary magic spacing (p-[17px], gap-[13px])
- *   8. AI_CARD_SLOP               — rounded-2xl/3xl + shadow-lg/xl/2xl template combos
- *   9. DOUBLE_PLUS_LABEL          — Leading plus icon paired with literal "+ " text
- *  10. SPLIT_BRAIN_DARK_MODE      — @media (prefers-color-scheme: dark) mixed with .dark class
+ *   3. RAW_NATIVE_TEXTAREA        — <textarea> outside primitive wrapper directories
+ *   4. RESIZABLE_TEXTAREA_CHROME  — Native textarea resize grip enabled (resize-y/both or missing resize-none)
+ *   5. AD_HOC_MODAL_BACKDROP      — Hand-rolled fixed inset-0 modal masks outside wrappers
+ *   6. STATIC_SIDE_BORDER_ACTIVE  — Rigid inset 2px/3px left-border active boxes
+ *   7. POINTER_FOCUS_RING         — focus:ring-* used without focus-visible:ring-*
+ *   8. SSR_OPACITY_ZERO_ROOT      — Top-level <Motion :initial="{ opacity: 0"> blank-screen trap
+ *   9. NON_4PX_GRID_SPACING       — Arbitrary magic spacing (p-[17px], gap-[13px])
+ *  10. AI_CARD_SLOP               — rounded-2xl/3xl + shadow-lg/xl/2xl template combos
+ *  11. DOUBLE_PLUS_LABEL          — Leading plus icon paired with literal "+ " text
+ *  12. SPLIT_BRAIN_DARK_MODE      — @media (prefers-color-scheme: dark) mixed with .dark class
  *
  * Usage:
  *   node scripts/audit_ui_hygiene.mjs [target-dir] [--strict] [--json] [--allow-dir <segment>]
@@ -80,7 +82,9 @@ function lineOfIndex(content, idx) {
 const files = walkFiles(targetRoot)
 const findings = []
 let hasClassDarkCss = false
+let hasGlobalTextareaResizeReset = false
 const mediaDarkFiles = []
+const unguardedTextareas = []
 
 for (const file of files) {
   const rel = relative(targetRoot, file).replaceAll("\\", "/")
@@ -92,6 +96,9 @@ for (const file of files) {
   if (ext === ".css") {
     if (/\.dark\s*\{|html\.dark\s*\{|\[data-theme=["']dark["']\]/.test(src)) {
       hasClassDarkCss = true
+    }
+    if (/textarea\s*\{[^}]*\bresize\s*:\s*none\b/.test(src)) {
+      hasGlobalTextareaResizeReset = true
     }
     const m = src.match(/@media\s*\(\s*prefers-color-scheme:\s*dark\s*\)/)
     if (m && m.index !== undefined) {
@@ -119,6 +126,17 @@ for (const file of files) {
         rel,
         line: lineOfIndex(src, match.index ?? 0),
         message: "Raw checkbox/radio lacks headless state & stroke motion; use USwitch / UCheckbox / Radix Switch / Checkbox.",
+      })
+    }
+
+    // 3. Raw <textarea> outside primitive wrappers
+    for (const match of src.matchAll(/<textarea[\s>]/g)) {
+      findings.push({
+        rule: "RAW_NATIVE_TEXTAREA",
+        severity: "error",
+        rel,
+        line: lineOfIndex(src, match.index ?? 0),
+        message: "Raw <textarea> exposes browser resize handles & unstyled borders; use UTextarea / shadcn Textarea with resize-none + autoresize.",
       })
     }
 
@@ -216,6 +234,39 @@ for (const file of files) {
       rel,
       line: lineOfIndex(src, match.index ?? 0),
       message: "Button already passes a leading plus icon; remove literal '+ ' prefix from label.",
+    })
+  }
+
+  // 4. Explicit resizable textarea chrome (resize-y / resize-both / resize="vertical|both")
+  if (ext !== ".css") {
+    const explicitResize = /(?:\bresize-(?:y|x|both)\b|\bresize\s*=\s*["'](?:vertical|horizontal|both)["'])/g
+    for (const match of src.matchAll(explicitResize)) {
+      findings.push({
+        rule: "RESIZABLE_TEXTAREA_CHROME",
+        severity: "error",
+        rel,
+        line: lineOfIndex(src, match.index ?? 0),
+        message: "Browser textarea resize grip ('//') slices through rounded corners; enforce resize-none + autoresize / field-sizing: content.",
+      })
+    }
+
+    for (const match of src.matchAll(/<(?:UTextarea|Textarea)\b([\s\S]*?)>/g)) {
+      const tagAttrs = match[1] || ""
+      if (!/\bautoresize\b|\bresize-none\b|\bfield-sizing-content\b/.test(tagAttrs)) {
+        unguardedTextareas.push({ rel, line: lineOfIndex(src, match.index ?? 0) })
+      }
+    }
+  }
+}
+
+if (!hasGlobalTextareaResizeReset && unguardedTextareas.length > 0) {
+  for (const item of unguardedTextareas) {
+    findings.push({
+      rule: "RESIZABLE_TEXTAREA_CHROME",
+      severity: "warn",
+      rel: item.rel,
+      line: item.line,
+      message: "<UTextarea> / <Textarea> without autoresize or resize-none exposes the native '//' corner resize handle unless reset in base CSS.",
     })
   }
 }

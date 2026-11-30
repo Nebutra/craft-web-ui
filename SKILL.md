@@ -54,10 +54,13 @@ This skill closes the gap between **design intent** and **shipped frontend code*
   - Define tactile press (`active:scale-[0.98]`), precision easing (`cubic-bezier(0.23, 1, 0.32, 1)`), table cell density, and popover/modal elevation once in `app.config.ts` (`Tailwind Variants`) or `components/ui/*` (`CVA`).
   - Read [references/stack-recipes.md](./references/stack-recipes.md) for exact Vue/Nuxt and React/Next.js configurations.
 
-### Gate 3 — Enforce 100% Headless Componentization (Zero Raw Form Leaks)
+### Gate 3 — Enforce 100% Headless Componentization & Sub-Control Hygiene
 
-- **Hard Invariant**: Outside `components/ui/*` (or `components/skin/*` primitive wrappers), business pages, views, and modals MUST contain **zero** raw `<select>`, `<input type="checkbox">`, `<input type="radio">`, or hand-rolled `fixed inset-0` modal backdrops.
-- **Why**: Native `<select>` menus render via OS windowing APIs outside browser CSS—ignoring dark mode, typography, custom radii, and item badges. Hand-rolled `div` modals/dropdowns clip inside `overflow-hidden` containers, leak scroll locks, and fail `Escape` key stacking and WAI-ARIA focus traps.
+- **Hard Invariant (Outer Tags)**: Outside `components/ui/*` (or `components/skin/*` primitive wrappers), business pages, views, and modals MUST contain **zero** raw `<select>`, `<textarea>`, `<input type="checkbox">`, `<input type="radio">`, or hand-rolled `fixed inset-0` modal backdrops.
+- **Hard Invariant (Residual Inner Sub-Control Chrome)**: Switching to `<UTextarea>`, `<UInput>`, or `shadcn/ui` `<Textarea>` / `<Input>` is necessary **but not sufficient**—component wrappers still render underlying HTML elements whose browser-native pseudo-controls leak unless explicitly neutralized:
+  - **Textarea Corner Resize Gripper (`//`)**: Browsers default `<textarea>` to `resize: both` (and many wrappers omit `resize-none` unless `autoresize` is passed), painting a 1990s diagonal `//` grabber right across rounded bottom-right corners and letting users drag-break modal widths. **Always** enforce `resize-none` (`resize: none` + `textarea::-webkit-resizer { display: none }`) paired with `autoresize` (`maxrows` / `field-sizing: content`).
+  - **Number Spinbuttons & Search Cancel Icons**: Use headless `NumberField` (`UInputNumber` / Reka UI / Base UI / React Aria) or strip `input[type="number"]::-webkit-inner-spin-button` (`appearance: textfield` + `tabular-nums`) and `input[type="search"]::-webkit-search-cancel-button` globally in `@layer base`.
+  - **Autofill & Scrollbar Color-Scheme**: Neutralize `:-webkit-autofill` yellow/blue background flashes and declare `color-scheme: light` / `color-scheme: dark` on `:root` / `.dark` so native scrollbars and carets match the active surface.
 - **Icon Discipline**: Standardize on one vector icon set (`Lucide` at `16px` / `20px`, uniform stroke width). Never use Emoji as production UI icons, and never write a literal `"+ "` label prefix when a leading `plus` icon prop is already passed (which renders `+ + Add`).
 
 ### Gate 4 — Engineer Focus Rings & Shared-Layout Active Indicators

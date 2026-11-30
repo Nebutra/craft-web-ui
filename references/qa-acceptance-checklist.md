@@ -26,11 +26,14 @@ Run this check inside your browser automation tool (`page.evaluate()`) on every 
       const s = getComputedStyle(el)
       return s.opacity !== "0" && s.position !== "fixed" && el.offsetWidth > 4
     }).length
+  const resizableTextareas = [...document.querySelectorAll("textarea")]
+    .filter((el) => getComputedStyle(el).resize !== "none").length
 
   return {
     htmlClass: document.documentElement.className,
     rawSelects,
     rawVisibleChecks,
+    resizableTextareas,
     horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
   }
 }
@@ -38,6 +41,7 @@ Run this check inside your browser automation tool (`page.evaluate()`) on every 
 
 - `rawSelects` MUST be `0`.
 - `rawVisibleChecks` MUST be `0` (headless libraries either render `<button role="checkbox|switch">` or visually-hidden `opacity: 0` form proxies).
+- `resizableTextareas` MUST be `0` (zero browser-native `//` diagonal corner resize handles slicing through rounded corners or breaking modal bounds; use `resize-none` + `autoresize`).
 - `horizontalOverflow` MUST be `false` at `1440px`, `768px`, `390px`, and `320px`.
 
 ---

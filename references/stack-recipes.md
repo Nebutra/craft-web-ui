@@ -19,10 +19,46 @@ Idiomatic patterns for wiring public headless component ecosystems with Tailwind
 }
 
 :root {
+  color-scheme: light;
   --radius-xs: 4px;  /* kbd, micro-badges */
   --radius-sm: 6px;  /* buttons, inputs, selects, nav pills */
   --radius-md: 8px;  /* cohesive data panels, tables */
   --radius-lg: 12px; /* modals, command palette, recessed workspace sheet */
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  /* Strip residual browser sub-control chrome inside wrapped inputs & textareas */
+  textarea {
+    resize: none;
+  }
+  textarea::-webkit-resizer {
+    display: none;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:-webkit-autofill,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: inherit;
+    transition: background-color 99999s ease-out 0s;
+  }
 }
 
 .tabular-nums {
